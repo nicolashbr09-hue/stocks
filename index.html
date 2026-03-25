@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestion des Stocks — Ma Boutique</title>
+  <style>
+    :root {
+      --bg: #f5f5f0;
+      --card: #ffffff;
+      --border: #e0ddd5;
+      --text: #1a1a1a;
+      --muted: #6b6860;
+      --accent: #c4922a;
+      --accent-light: #fdf3e0;
+      --ok: #2d7a4f;
+      --ok-bg: #e8f5ee;
+      --warn: #c47a00;
+      --warn-bg: #fff8e1;
+      --danger: #c0392b;
+      --danger-bg: #fdecea;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08);
+      --radius: 8px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+
+    /* HEADER */
+    header { background: var(--card); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 100; }
+    .logo { font-size: 17px; font-weight: 700; color: var(--accent); letter-spacing: -0.3px; }
+    .logo span { color: var(--text); font-weight: 400; }
+    .header-actions { display: flex; gap: 8px; }
+    button { cursor: pointer; border: none; font-family: inherit; font-size: 13px; }
+    .btn { padding: 6px 14px; border-radius: 6px; font-weight: 500; transition: opacity .15s; }
+    .btn:hover { opacity: .85; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-secondary { background: var(--border); color: var(--text); }
+    .btn-sm { padding: 4px 10px; font-size: 12px; }
+    .btn-icon { background: none; padding: 6px 8px; color: var(--muted); border-radius: 6px; }
+    .btn-icon:hover { background: var(--bg); }
+
+    /* LAYOUT */
+    .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+    /* SUMMARY CARDS */
+    .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; box-shadow: var(--shadow); }
+    .card-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin-bottom: 6px; }
+    .card-value { font-size: 28px; font-weight: 700; }
+    .card-value.danger { color: var(--danger); }
+    .card-value.warn { color: var(--warn); }
+    .card-value.ok { color: var(--ok); }
+
+    /* ALERTS BANNER */
+    .alerts-banner { background: var(--danger-bg); border: 1px solid #f5c6c2; border-radius: var(--radius); padding: 12px 16px; margin-bottom: 16px; display: none; }
+    .alerts-banner.visible { display: block; }
+    .alerts-banner-title { font-weight: 600; color: var(--danger); margin-bottom: 6px; font-size: 13px; }
+    .alerts-list { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+    .alerts-list li { background: #fff; border: 1px solid #f5c6c2; border-radius: 4px; padding: 3px 8px; font-size: 12px; color: var(--danger); }
+
+    /* TOOLBAR */
+    .toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .search-box { flex: 1; min-width: 180px; position: relative; }
+    .search-box input { width: 100%; padding: 7px 12px 7px 32px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); font-family: inherit; font-size: 13px; color: var(--text); }
+    .search-box input:focus { outline: none; border-color: var(--accent); }
+    .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 13px; }
+    select { padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); font-family: inherit; font-size: 13px; color: var(--text); cursor: pointer; }
+    select:focus { outline: none; border-color: var(--accent); }
+
+    /* TABLE */
+    .table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th { padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); background: var(--bg); border-bottom: 1px solid var(--border); white-space: nowrap; }
+    thead th:first-child { border-radius: var(--radius) 0 0 0; }
+    thead th:last-child { border-radius: 0 var(--radius) 0 0; }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #fafaf8; }
+    td { padding: 10px 14px; vertical-align: middle; }
+    .product-name { font-weight: 500; }
+    .product-cat { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .stock-num { font-size: 15px; font-weight: 600; }
+    .stock-total { font-size: 12px; color: var(--muted); }
+
+    /* BADGES */
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+
+    /* PROGRESS BAR */
+    .progress-wrap { width: 80px; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 6px; }
+    .progress-bar { height: 100%; border-radius: 3px; transition: width .3s; }
+    .progress-ok { background: var(--ok); }
+    .progress-warn { background: var(--warn); }
+    .progress-danger { background: var(--danger); }
+
+    .actions-cell { white-space: nowrap; }
+
+    /* MODAL */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 200; display: none; align-items: center; justify-content: center; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: var(--card); border-radius: 12px; width: 420px; max-width: 95vw; box-shadow: 0 8px 32px rgba(0,0,0,.18); overflow: hidden; }
+    .modal-header { padding: 18px 24px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .modal-title { font-size: 16px; font-weight: 700; }
+    .modal-close { background: none; border: none; font-size: 20px; color: var(--muted); cursor: pointer; line-height: 1; padding: 2px 4px; border-radius: 4px; }
+    .modal-close:hover { background: var(--bg); }
+    .modal-body { padding: 20px 24px; }
+    .modal-footer { padding: 14px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+    .form-row { margin-bottom: 14px; }
+    .form-row label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .4px; }
+    .form-row input[type=number] { width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; font-family: inherit; font-size: 15px; font-weight: 600; color: var(--text); }
+    .form-row input[type=number]:focus { outline: none; border-color: var(--accent); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .modal-product-name { font-weight: 700; font-size: 15px; margin-bottom: 16px; color: var(--text); padding: 8px 12px; background: var(--accent-light); border-radius: 6px; border-left: 3px solid var(--accent); }
+
+    /* HISTORY */
+    .history-section { margin-top: 24px; }
+    .section-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); margin-bottom: 10px; }
+    .history-list { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+    .history-item { padding: 10px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; font-size: 13px; }
+    .history-item:last-child { border-bottom: none; }
+    .history-time { color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .history-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+    .history-empty { padding: 20px 16px; color: var(--muted); font-size: 13px; text-align: center; }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      .summary { grid-template-columns: 1fr 1fr; }
+      .container { padding: 12px; }
+      .progress-wrap { display: none; }
+    }
+    @media (max-width: 480px) {
+      .summary { grid-template-columns: 1fr; }
+    }
+
+    /* PRINT */
+    @media print {
+      header, .toolbar, .actions-cell, .header-actions, .history-section { display: none !important; }
+      .container { padding: 0; }
+      body { background: white; }
+      .table-wrap { box-shadow: none; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Stocks <span>/ Ma Boutique</span></div>
+  <div class="header-actions">
+    <button class="btn btn-secondary btn-sm" onclick="exportCSV()">⬇ Exporter CSV</button>
+    <button class="btn btn-secondary btn-sm" onclick="window.print()">🖨 Imprimer</button>
+    <button class="btn btn-primary" onclick="openAdd()">+ Ajouter produit</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- SUMMARY -->
+  <div class="summary" id="summary"></div>
+
+  <!-- ALERTS -->
+  <div class="alerts-banner" id="alertsBanner">
+    <div class="alerts-banner-title">⚠ Produits à recommander</div>
+    <ul class="alerts-list" id="alertsList"></ul>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Rechercher un produit…" oninput="render()" />
+    </div>
+    <select id="catFilter" onchange="render()">
+      <option value="">Toutes catégories</option>
+      <option value="Emballages">Emballages</option>
+      <option value="Matières premières">Matières premières</option>
+      <option value="Fonds de tarte">Fonds de tarte</option>
+    </select>
+    <select id="statusFilter" onchange="render()">
+      <option value="">Tous les statuts</option>
+      <option value="danger">À commander</option>
+      <option value="warn">Stock faible</option>
+      <option value="ok">En stock</option>
+    </select>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Produit</th>
+          <th>Boutique</th>
+          <th>Réserve</th>
+          <th>Total</th>
+          <th>Seuil min.</th>
+          <th>Niveau</th>
+          <th>Statut</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="history-section">
+    <div class="section-title">Historique des modifications</div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+
+</div>
+
+<!-- MODAL EDIT / ADD -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Modifier le stock</div>
+      <button class="modal-close" onclick="closeModalDirect()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-product-name" id="modalProductName"></div>
+      <div id="modalNameRow" class="form-row" style="display:none">
+        <label>Nom du produit</label>
+        <input type="text" id="inputName" style="width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:14px;" />
+        <div class="form-row" style="margin-top:10px">
+          <label>Catégorie</label>
+          <select id="inputCat" style="width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:13px;">
+            <option value="Emballages">Emballages</option>
+            <option value="Matières premières">Matières premières</option>
+            <option value="Fonds de tarte">Fonds de tarte</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Stock en boutique</label>
+          <input type="number" id="inputBoutique" min="0" value="0" />
+          <div class="form-hint">Quantité en rayon / caisse</div>
+        </div>
+        <div class="form-row">
+          <label>Stock en réserve</label>
+          <input type="number" id="inputReserve" min="0" value="0" />
+          <div class="form-hint">Quantité en arrière-boutique</div>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Seuil minimum (déclencheur commande)</label>
+        <input type="number" id="inputSeuil" min="0" value="5" />
+        <div class="form-hint">Alerte si le stock total descend en dessous de ce chiffre</div>
+      </div>
+      <div class="form-row">
+        <label>Unité (optionnel)</label>
+        <input type="text" id="inputUnit" style="width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:13px;" placeholder="ex: pièces, kg, L…" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModalDirect()">Annuler</button>
+      <button class="btn btn-primary" onclick="saveModal()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const DEFAULT_PRODUCTS = [
+  // Emballages
+  { id:1,  name:"SAC LUXE",                       cat:"Emballages",        boutique:0, reserve:0, seuil:10, unit:"pièces" },
+  { id:2,  name:"BOITE PATISSIERE 3 GATEAUX",      cat:"Emballages",        boutique:0, reserve:0, seuil:20, unit:"pièces" },
+  { id:3,  name:"BOITE PATISSIERE 6 GATEAUX",      cat:"Emballages",        boutique:0, reserve:0, seuil:20, unit:"pièces" },
+  { id:4,  name:"BOITE LUNCH 28X20X5CM",           cat:"Emballages",        boutique:0, reserve:0, seuil:20, unit:"pièces" },
+  { id:5,  name:"SACS CROISSANTS KRAFT BLANC",     cat:"Emballages",        boutique:0, reserve:0, seuil:50, unit:"pièces" },
+  { id:6,  name:"SERVIETTES",                      cat:"Emballages",        boutique:0, reserve:0, seuil:100,unit:"pièces" },
+  { id:7,  name:"Boîtes Prestige",                 cat:"Emballages",        boutique:0, reserve:0, seuil:10, unit:"pièces" },
+  { id:8,  name:"Calage 12",                       cat:"Emballages",        boutique:0, reserve:0, seuil:10, unit:"pièces" },
+  { id:9,  name:"Caissettes",                      cat:"Emballages",        boutique:0, reserve:0, seuil:50, unit:"pièces" },
+  // Fonds de tarte
+  { id:10, name:"Fonds de tarte 5,5",              cat:"Fonds de tarte",    boutique:0, reserve:0, seuil:15, unit:"pièces" },
+  { id:11, name:"Fonds de tarte 4",                cat:"Fonds de tarte",    boutique:0, reserve:0, seuil:15, unit:"pièces" },
+  // Matières premières
+  { id:12, name:"Choco noir CN plume noire",       cat:"Matières premières", boutique:0, reserve:0, seuil:2,  unit:"kg" },
+  { id:13, name:"Choco blanc CB plume noire",      cat:"Matières premières", boutique:0, reserve:0, seuil:2,  unit:"kg" },
+  { id:14, name:"Pâte de pistache",                cat:"Matières premières", boutique:0, reserve:0, seuil:1,  unit:"kg" },
+  { id:15, name:"Trimoline",                       cat:"Matières premières", boutique:0, reserve:0, seuil:1,  unit:"kg" },
+  { id:16, name:"Fondant",                         cat:"Matières premières", boutique:0, reserve:0, seuil:2,  unit:"kg" },
+  { id:17, name:"Chocolat coeur",                  cat:"Matières premières", boutique:0, reserve:0, seuil:2,  unit:"kg" },
+  { id:18, name:"Glucose",                         cat:"Matières premières", boutique:0, reserve:0, seuil:1,  unit:"kg" },
+  { id:19, name:"Pâte de cacao",                   cat:"Matières premières", boutique:0, reserve:0, seuil:1,  unit:"kg" },
+  { id:20, name:"Chocolat Ghana",                  cat:"Matières premières", boutique:0, reserve:0, seuil:2,  unit:"kg" },
+  { id:21, name:"Eau de Rose",                     cat:"Matières premières", boutique:0, reserve:0, seuil:1,  unit:"L"  },
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let products = [];
+let history  = [];
+let nextId   = 100;
+let editingId = null;
+
+function load() {
+  const p = localStorage.getItem('stock_products');
+  const h = localStorage.getItem('stock_history');
+  const n = localStorage.getItem('stock_nextId');
+  products = p ? JSON.parse(p) : JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+  history  = h ? JSON.parse(h) : [];
+  nextId   = n ? parseInt(n) : 100;
+}
+
+function save() {
+  localStorage.setItem('stock_products', JSON.stringify(products));
+  localStorage.setItem('stock_history',  JSON.stringify(history.slice(-50)));
+  localStorage.setItem('stock_nextId',   String(nextId));
+}
+
+// ── STATUS ────────────────────────────────────────────────────────────────────
+function getStatus(p) {
+  const total = p.boutique + p.reserve;
+  if (total === 0)            return 'danger';
+  if (total <= p.seuil)       return 'warn';
+  return 'ok';
+}
+
+function statusLabel(s) {
+  if (s === 'danger') return '<span class="badge badge-danger">🔴 À commander</span>';
+  if (s === 'warn')   return '<span class="badge badge-warn">🟡 Stock faible</span>';
+  return '<span class="badge badge-ok">✅ En stock</span>';
+}
+
+function progressBar(p) {
+  const total = p.boutique + p.reserve;
+  const ratio = p.seuil === 0 ? 1 : Math.min(total / (p.seuil * 2), 1);
+  const pct   = Math.round(ratio * 100);
+  const cls   = ratio >= 0.5 ? 'progress-ok' : ratio >= 0.25 ? 'progress-warn' : 'progress-danger';
+  return `<div class="progress-wrap"><div class="progress-bar ${cls}" style="width:${pct}%"></div></div>${pct}%`;
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function render() {
+  const q      = document.getElementById('searchInput').value.toLowerCase();
+  const cat    = document.getElementById('catFilter').value;
+  const status = document.getElementById('statusFilter').value;
+
+  const filtered = products.filter(p => {
+    const matchQ   = !q || p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q);
+    const matchCat = !cat || p.cat === cat;
+    const matchSt  = !status || getStatus(p) === status;
+    return matchQ && matchCat && matchSt;
+  });
+
+  // TABLE
+  const tbody = document.getElementById('tbody');
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--muted);">Aucun produit trouvé</td></tr>`;
+  } else {
+    tbody.innerHTML = filtered.map(p => {
+      const total = p.boutique + p.reserve;
+      const st    = getStatus(p);
+      return `<tr>
+        <td>
+          <div class="product-name">${p.name}</div>
+          <div class="product-cat">${p.cat}</div>
+        </td>
+        <td><span class="stock-num">${p.boutique}</span> <span class="stock-total">${p.unit}</span></td>
+        <td><span class="stock-num">${p.reserve}</span> <span class="stock-total">${p.unit}</span></td>
+        <td><span class="stock-num" style="${st==='danger'?'color:var(--danger)':st==='warn'?'color:var(--warn)':''}">${total}</span> <span class="stock-total">${p.unit}</span></td>
+        <td>${p.seuil} ${p.unit}</td>
+        <td>${progressBar(p)}</td>
+        <td>${statusLabel(st)}</td>
+        <td class="actions-cell">
+          <button class="btn btn-secondary btn-sm" onclick="openEdit(${p.id})">✏ Modifier</button>
+          <button class="btn-icon btn-sm" onclick="deleteProduct(${p.id})" title="Supprimer">🗑</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  // SUMMARY
+  const total    = products.length;
+  const danger   = products.filter(p => getStatus(p) === 'danger').length;
+  const warn     = products.filter(p => getStatus(p) === 'warn').length;
+  const ok       = products.filter(p => getStatus(p) === 'ok').length;
+  document.getElementById('summary').innerHTML = `
+    <div class="card"><div class="card-label">Total produits</div><div class="card-value">${total}</div></div>
+    <div class="card"><div class="card-label">En stock</div><div class="card-value ok">${ok}</div></div>
+    <div class="card"><div class="card-label">Stock faible</div><div class="card-value warn">${warn}</div></div>
+    <div class="card"><div class="card-label">À commander</div><div class="card-value danger">${danger}</div></div>
+  `;
+
+  // ALERTS
+  const toOrder = products.filter(p => getStatus(p) !== 'ok');
+  const banner  = document.getElementById('alertsBanner');
+  const list    = document.getElementById('alertsList');
+  if (toOrder.length > 0) {
+    banner.classList.add('visible');
+    list.innerHTML = toOrder.map(p => `<li>${p.name}</li>`).join('');
+  } else {
+    banner.classList.remove('visible');
+  }
+
+  // HISTORY
+  renderHistory();
+}
+
+function renderHistory() {
+  const el = document.getElementById('historyList');
+  if (history.length === 0) {
+    el.innerHTML = '<div class="history-empty">Aucune modification enregistrée</div>';
+    return;
+  }
+  el.innerHTML = [...history].reverse().slice(0, 20).map(h =>
+    `<div class="history-item">
+      <div class="history-dot"></div>
+      <div style="flex:1">${h.msg}</div>
+      <div class="history-time">${h.time}</div>
+    </div>`
+  ).join('');
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────────────────
+function openEdit(id) {
+  const p = products.find(x => x.id === id);
+  editingId = id;
+  document.getElementById('modalTitle').textContent = 'Modifier le stock';
+  document.getElementById('modalProductName').textContent = p.name;
+  document.getElementById('modalNameRow').style.display = 'none';
+  document.getElementById('inputBoutique').value = p.boutique;
+  document.getElementById('inputReserve').value  = p.reserve;
+  document.getElementById('inputSeuil').value    = p.seuil;
+  document.getElementById('inputUnit').value     = p.unit;
+  document.getElementById('modal').classList.add('open');
+  document.getElementById('inputBoutique').focus();
+}
+
+function openAdd() {
+  editingId = null;
+  document.getElementById('modalTitle').textContent = 'Ajouter un produit';
+  document.getElementById('modalProductName').textContent = 'Nouveau produit';
+  document.getElementById('modalNameRow').style.display = 'block';
+  document.getElementById('inputName').value     = '';
+  document.getElementById('inputBoutique').value = 0;
+  document.getElementById('inputReserve').value  = 0;
+  document.getElementById('inputSeuil').value    = 10;
+  document.getElementById('inputUnit').value     = 'pièces';
+  document.getElementById('modal').classList.add('open');
+  document.getElementById('inputName').focus();
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal')) closeModalDirect();
+}
+function closeModalDirect() {
+  document.getElementById('modal').classList.remove('open');
+}
+
+function saveModal() {
+  const boutique = parseInt(document.getElementById('inputBoutique').value) || 0;
+  const reserve  = parseInt(document.getElementById('inputReserve').value)  || 0;
+  const seuil    = parseInt(document.getElementById('inputSeuil').value)    || 0;
+  const unit     = document.getElementById('inputUnit').value.trim() || 'pièces';
+  const now      = new Date().toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+
+  if (editingId !== null) {
+    const p = products.find(x => x.id === editingId);
+    const oldTotal = p.boutique + p.reserve;
+    const newTotal = boutique + reserve;
+    p.boutique = boutique;
+    p.reserve  = reserve;
+    p.seuil    = seuil;
+    p.unit     = unit;
+    history.push({ msg: `<b>${p.name}</b> : stock mis à jour (boutique: ${boutique}, réserve: ${reserve}, total: ${newTotal} ${unit})`, time: now });
+  } else {
+    const name = document.getElementById('inputName').value.trim();
+    const cat  = document.getElementById('inputCat').value;
+    if (!name) { alert('Veuillez saisir un nom de produit.'); return; }
+    const newP = { id: nextId++, name, cat, boutique, reserve, seuil, unit };
+    products.push(newP);
+    history.push({ msg: `<b>${name}</b> ajouté (${boutique + reserve} ${unit})`, time: now });
+  }
+
+  save();
+  closeModalDirect();
+  render();
+}
+
+// ── DELETE ─────────────────────────────────────────────────────────────────────
+function deleteProduct(id) {
+  const p = products.find(x => x.id === id);
+  if (!confirm(`Supprimer "${p.name}" ?`)) return;
+  const now = new Date().toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+  history.push({ msg: `<b>${p.name}</b> supprimé`, time: now });
+  products = products.filter(x => x.id !== id);
+  save();
+  render();
+}
+
+// ── EXPORT CSV ────────────────────────────────────────────────────────────────
+function exportCSV() {
+  const rows = [['Produit','Catégorie','Boutique','Réserve','Total','Seuil min.','Unité','Statut']];
+  products.forEach(p => {
+    const st = getStatus(p);
+    const label = st === 'danger' ? 'À commander' : st === 'warn' ? 'Stock faible' : 'En stock';
+    rows.push([p.name, p.cat, p.boutique, p.reserve, p.boutique+p.reserve, p.seuil, p.unit, label]);
+  });
+  const csv = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,\uFEFF' + encodeURIComponent(csv);
+  a.download = `stocks_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+// ── KEYBOARD SHORTCUT ─────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModalDirect();
+  if (e.key === 'Enter' && document.getElementById('modal').classList.contains('open')) saveModal();
+});
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+load();
+render();
+</script>
+</body>
+</html>
