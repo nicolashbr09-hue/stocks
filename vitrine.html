@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ma Pâtisserie — Artisanale &amp; Gourmande</title>
+  <style>
+    :root {
+      --cream:   #fdf8f0;
+      --beige:   #f5ece0;
+      --gold:    #c4922a;
+      --gold-dk: #a07020;
+      --choco:   #3d2009;
+      --choco-lt:#6b3b1a;
+      --text:    #2a1a0a;
+      --muted:   #7a6050;
+      --white:   #ffffff;
+      --border:  #e8d8c4;
+      --shadow:  0 4px 24px rgba(61,32,9,.10);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Georgia', 'Times New Roman', serif;
+      background: var(--cream);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* ── TYPOGRAPHIE ── */
+    h1, h2, h3 { font-family: 'Georgia', serif; font-weight: normal; }
+    .script { font-style: italic; color: var(--gold); }
+
+    /* ── NAVIGATION ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      background: rgba(253,248,240,.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo {
+      font-size: 22px;
+      color: var(--choco);
+      letter-spacing: 1px;
+    }
+    .nav-logo em { font-style: italic; color: var(--gold); }
+    .nav-links { display: flex; gap: 28px; list-style: none; }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 14px;
+      letter-spacing: .5px;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-cta {
+      background: var(--gold);
+      color: var(--white) !important;
+      padding: 8px 20px;
+      border-radius: 40px;
+      font-weight: 600 !important;
+      transition: background .2s !important;
+    }
+    .nav-cta:hover { background: var(--gold-dk) !important; color: var(--white) !important; }
+    .nav-toggle { display: none; background: none; border: none; cursor: pointer; font-size: 22px; color: var(--choco); }
+
+    /* ── HERO ── */
+    .hero {
+      margin-top: 64px;
+      min-height: 92vh;
+      display: flex; align-items: center; justify-content: center;
+      text-align: center;
+      background:
+        linear-gradient(160deg, rgba(253,248,240,.92) 0%, rgba(245,236,224,.88) 100%),
+        url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c4922a' fill-opacity='0.06'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      padding: 60px 24px;
+    }
+    .hero-content { max-width: 680px; }
+    .hero-tag {
+      display: inline-block;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      border-radius: 40px;
+      padding: 5px 18px;
+      margin-bottom: 28px;
+    }
+    .hero h1 {
+      font-size: clamp(2.6rem, 6vw, 4.2rem);
+      line-height: 1.15;
+      color: var(--choco);
+      margin-bottom: 20px;
+    }
+    .hero p {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 480px;
+      margin: 0 auto 36px;
+      font-style: italic;
+    }
+    .hero-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn-primary {
+      display: inline-block;
+      background: var(--gold);
+      color: var(--white);
+      text-decoration: none;
+      padding: 14px 32px;
+      border-radius: 40px;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: .4px;
+      transition: background .2s, transform .15s;
+      border: none; cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--gold-dk); transform: translateY(-1px); }
+    .btn-outline {
+      display: inline-block;
+      background: transparent;
+      color: var(--choco);
+      text-decoration: none;
+      padding: 13px 30px;
+      border-radius: 40px;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 15px;
+      border: 2px solid var(--choco);
+      transition: all .2s;
+    }
+    .btn-outline:hover { background: var(--choco); color: var(--white); }
+
+    .hero-stats {
+      margin-top: 56px;
+      display: flex;
+      justify-content: center;
+      gap: 48px;
+      flex-wrap: wrap;
+    }
+    .stat { text-align: center; }
+    .stat-num { font-size: 2rem; color: var(--gold); font-style: italic; display: block; }
+    .stat-label { font-family: 'Segoe UI', sans-serif; font-size: 12px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+
+    /* ── DIVIDER ── */
+    .divider {
+      text-align: center;
+      padding: 16px 0;
+      color: var(--gold);
+      font-size: 20px;
+      letter-spacing: 8px;
+    }
+
+    /* ── SECTIONS ── */
+    section { padding: 80px 24px; }
+    .section-inner { max-width: 1100px; margin: 0 auto; }
+    .section-header { text-align: center; margin-bottom: 52px; }
+    .section-tag {
+      display: inline-block;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+    .section-header h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); color: var(--choco); margin-bottom: 14px; }
+    .section-header p { font-size: 17px; color: var(--muted); font-style: italic; max-width: 520px; margin: 0 auto; }
+
+    /* ── PRODUITS ── */
+    #creations { background: var(--white); }
+    .produits-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 28px;
+    }
+    .produit-card {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: transform .25s, box-shadow .25s;
+    }
+    .produit-card:hover { transform: translateY(-6px); box-shadow: var(--shadow); }
+    .produit-img {
+      width: 100%;
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 72px;
+      background: var(--beige);
+    }
+    .produit-body { padding: 20px; }
+    .produit-cat {
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .produit-name { font-size: 19px; color: var(--choco); margin-bottom: 8px; }
+    .produit-desc { font-size: 14px; color: var(--muted); font-style: italic; margin-bottom: 14px; line-height: 1.5; }
+    .produit-footer { display: flex; align-items: center; justify-content: space-between; }
+    .produit-prix { font-size: 18px; color: var(--gold); font-style: italic; }
+    .produit-badge {
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 11px;
+      background: var(--gold);
+      color: var(--white);
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+
+    /* ── SAVOIR-FAIRE ── */
+    #savoir { background: var(--beige); }
+    .savoir-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 24px;
+    }
+    .savoir-card {
+      background: var(--white);
+      border-radius: 14px;
+      padding: 28px 24px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .savoir-icon { font-size: 40px; margin-bottom: 16px; display: block; }
+    .savoir-card h3 { font-size: 18px; color: var(--choco); margin-bottom: 10px; }
+    .savoir-card p { font-size: 14px; color: var(--muted); font-style: italic; line-height: 1.55; }
+
+    /* ── ABOUT ── */
+    #a-propos { background: var(--choco); color: var(--cream); }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+    .about-visual {
+      aspect-ratio: 1;
+      max-width: 400px;
+      margin: 0 auto;
+      background: rgba(255,255,255,.07);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 120px;
+      border: 1px solid rgba(196,146,42,.3);
+    }
+    .about-text .section-tag { color: var(--gold); }
+    .about-text h2 { color: var(--cream); margin-bottom: 20px; }
+    .about-text p { font-size: 16px; color: rgba(253,248,240,.75); font-style: italic; line-height: 1.7; margin-bottom: 16px; }
+    .about-text .btn-primary { margin-top: 8px; }
+
+    /* ── AVIS ── */
+    #avis { background: var(--white); }
+    .avis-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+    }
+    .avis-card {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+    }
+    .etoiles { color: var(--gold); font-size: 18px; margin-bottom: 14px; letter-spacing: 2px; }
+    .avis-texte { font-size: 15px; color: var(--muted); font-style: italic; line-height: 1.6; margin-bottom: 18px; }
+    .avis-auteur { font-family: 'Segoe UI', sans-serif; font-size: 13px; font-weight: 600; color: var(--choco); }
+
+    /* ── CONTACT / HORAIRES ── */
+    #contact { background: var(--beige); }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+    .contact-card {
+      background: var(--white);
+      border-radius: 14px;
+      padding: 32px;
+      border: 1px solid var(--border);
+    }
+    .contact-card h3 { font-size: 20px; color: var(--choco); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+    .horaires-table { width: 100%; border-collapse: collapse; }
+    .horaires-table tr { border-bottom: 1px solid var(--border); }
+    .horaires-table tr:last-child { border-bottom: none; }
+    .horaires-table td { padding: 9px 0; font-size: 14px; color: var(--text); }
+    .horaires-table td:last-child { text-align: right; color: var(--muted); font-style: italic; }
+    .horaires-table .ferme { color: #c0392b !important; }
+    .contact-info { margin-top: 0; }
+    .contact-item {
+      display: flex; align-items: flex-start; gap: 14px;
+      margin-bottom: 20px;
+      font-size: 15px; color: var(--text);
+    }
+    .contact-item-icon { font-size: 22px; flex-shrink: 0; margin-top: 1px; }
+    .contact-item strong { display: block; font-family: 'Segoe UI', sans-serif; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--gold); margin-bottom: 3px; }
+    .contact-item span { font-style: italic; color: var(--muted); }
+    .contact-form { margin-top: 20px; }
+    .form-row { margin-bottom: 14px; }
+    .form-row label { display: block; font-family: 'Segoe UI', sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin-bottom: 5px; }
+    .form-row input, .form-row textarea, .form-row select {
+      width: 100%; padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: 'Georgia', serif; font-size: 14px;
+      color: var(--text); background: var(--cream);
+    }
+    .form-row input:focus, .form-row textarea:focus { outline: none; border-color: var(--gold); }
+    .form-row textarea { resize: vertical; min-height: 90px; }
+
+    /* ── NEWSLETTER ── */
+    .newsletter-band {
+      background: linear-gradient(120deg, var(--gold) 0%, var(--gold-dk) 100%);
+      padding: 48px 24px;
+      text-align: center;
+    }
+    .newsletter-band h2 { color: var(--white); font-size: 1.9rem; margin-bottom: 10px; }
+    .newsletter-band p { color: rgba(255,255,255,.85); font-style: italic; font-size: 16px; margin-bottom: 28px; }
+    .newsletter-form { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; max-width: 500px; margin: 0 auto; }
+    .newsletter-form input {
+      flex: 1; min-width: 220px;
+      padding: 12px 18px;
+      border-radius: 40px;
+      border: none;
+      font-family: 'Georgia', serif; font-size: 14px;
+    }
+    .newsletter-form input:focus { outline: none; }
+    .newsletter-form button {
+      padding: 12px 28px;
+      background: var(--choco);
+      color: var(--white);
+      border: none; border-radius: 40px;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: opacity .2s;
+    }
+    .newsletter-form button:hover { opacity: .85; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--choco);
+      color: rgba(253,248,240,.6);
+      padding: 40px 24px;
+      text-align: center;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 13px;
+    }
+    footer .footer-logo { font-family: 'Georgia', serif; font-size: 20px; color: var(--gold); font-style: italic; margin-bottom: 8px; }
+    footer a { color: var(--gold); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 860px) {
+      .about-grid, .contact-grid { grid-template-columns: 1fr; }
+      .about-visual { display: none; }
+    }
+    @media (max-width: 640px) {
+      nav { padding: 0 16px; }
+      .nav-links { display: none; flex-direction: column; position: fixed; top: 64px; left: 0; right: 0; background: var(--cream); padding: 16px 24px; border-bottom: 1px solid var(--border); gap: 16px; }
+      .nav-links.open { display: flex; }
+      .nav-toggle { display: block; }
+      .hero-stats { gap: 24px; }
+      section { padding: 56px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<nav>
+  <div class="nav-logo"><em>Ma</em> Pâtisserie</div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#creations">Créations</a></li>
+    <li><a href="#savoir">Savoir-faire</a></li>
+    <li><a href="#a-propos">À propos</a></li>
+    <li><a href="#avis">Avis</a></li>
+    <li><a href="#contact" class="nav-cta">Nous trouver</a></li>
+  </ul>
+  <button class="nav-toggle" id="navToggle" aria-label="Menu">☰</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-tag">✦ Pâtisserie Artisanale ✦</div>
+    <h1>
+      L'art de la<br>
+      <span class="script">douceur</span>,<br>fait à la main
+    </h1>
+    <p>Des créations gourmandes réalisées chaque jour avec des ingrédients soigneusement sélectionnés.</p>
+    <div class="hero-actions">
+      <a href="#creations" class="btn-primary">Découvrir nos créations</a>
+      <a href="#contact" class="btn-outline">Nous trouver</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num">15+</span><span class="stat-label">Années d'expérience</span></div>
+      <div class="stat"><span class="stat-num">100%</span><span class="stat-label">Fait maison</span></div>
+      <div class="stat"><span class="stat-num">500+</span><span class="stat-label">Clients fidèles</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider">✦ · · ✦ · · ✦</div>
+
+<!-- CRÉATIONS -->
+<section id="creations">
+  <div class="section-inner">
+    <div class="section-header">
+      <div class="section-tag">Nos créations</div>
+      <h2>Des saveurs <span class="script">d'exception</span></h2>
+      <p>Chaque gâteau est une œuvre unique, préparée avec passion chaque matin.</p>
+    </div>
+    <div class="produits-grid">
+
+      <div class="produit-card">
+        <div class="produit-img">🎂</div>
+        <div class="produit-body">
+          <div class="produit-cat">Gâteaux</div>
+          <div class="produit-name">Entremet Chocolat</div>
+          <p class="produit-desc">Mousse onctueuse au chocolat Ghana, biscuit cacao, caramel salé.</p>
+          <div class="produit-footer">
+            <div class="produit-prix">À partir de 28 €</div>
+            <span class="produit-badge">Best-seller</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="produit-card">
+        <div class="produit-img">🥐</div>
+        <div class="produit-body">
+          <div class="produit-cat">Viennoiseries</div>
+          <div class="produit-name">Croissant Pur Beurre</div>
+          <p class="produit-desc">Feuilletage artisanal au beurre d'Isigny, croustillant à souhait.</p>
+          <div class="produit-footer">
+            <div class="produit-prix">1,80 €</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="produit-card">
+        <div class="produit-img">🍰</div>
+        <div class="produit-body">
+          <div class="produit-cat">Tartes</div>
+          <div class="produit-name">Tarte Pistache-Rose</div>
+          <p class="produit-desc">Fond sablé, crème pistache maison, gelée d'eau de rose.</p>
+          <div class="produit-footer">
+            <div class="produit-prix">4,50 €</div>
+            <span class="produit-badge">Nouveauté</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="produit-card">
+        <div class="produit-img">🍫</div>
+        <div class="produit-body">
+          <div class="produit-cat">Chocolats</div>
+          <div class="produit-name">Boîte de Chocolats</div>
+          <p class="produit-desc">Assortiment de pralinés, ganaches et truffes artisanaux.</p>
+          <div class="produit-footer">
+            <div class="produit-prix">À partir de 18 €</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="produit-card">
+        <div class="produit-img">🧁</div>
+        <div class="produit-body">
+          <div class="produit-cat">Petits fours</div>
+          <div class="produit-name">Macarons Assortis</div>
+          <p class="produit-desc">Coques légères, garnitures crémeuses, 8 saveurs au choix.</p>
+          <div class="produit-footer">
+            <div class="produit-prix">2,20 € / pièce</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="produit-card">
+        <div class="produit-img">🎁</div>
+        <div class="produit-body">
+          <div class="produit-cat">Sur commande</div>
+          <div class="produit-name">Gâteau Personnalisé</div>
+          <p class="produit-desc">Anniversaire, mariage, événement… Réalisé selon vos envies.</p>
+          <div class="produit-footer">
+            <div class="produit-prix">Sur devis</div>
+            <span class="produit-badge">Commande</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- SAVOIR-FAIRE -->
+<section id="savoir">
+  <div class="section-inner">
+    <div class="section-header">
+      <div class="section-tag">Notre savoir-faire</div>
+      <h2>Pourquoi choisir <span class="script">notre pâtisserie</span> ?</h2>
+      <p>La tradition artisanale au service du goût et de la qualité.</p>
+    </div>
+    <div class="savoir-grid">
+      <div class="savoir-card">
+        <span class="savoir-icon">🌾</span>
+        <h3>Ingrédients sélectionnés</h3>
+        <p>Farines et beurres de qualité supérieure, chocolats de couverture, fruits frais de saison.</p>
+      </div>
+      <div class="savoir-card">
+        <span class="savoir-icon">🕐</span>
+        <h3>Préparé chaque matin</h3>
+        <p>Tout est fabriqué sur place, la nuit et tôt le matin, pour vous garantir une fraîcheur maximale.</p>
+      </div>
+      <div class="savoir-card">
+        <span class="savoir-icon">👨‍🍳</span>
+        <h3>Maître pâtissier</h3>
+        <p>Plus de 15 ans d'expérience, formé aux meilleures techniques françaises de pâtisserie.</p>
+      </div>
+      <div class="savoir-card">
+        <span class="savoir-icon">🎂</span>
+        <h3>Créations sur mesure</h3>
+        <p>Nous réalisons vos gâteaux de rêve pour tous vos événements, avec soin et créativité.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- À PROPOS -->
+<section id="a-propos">
+  <div class="section-inner">
+    <div class="about-grid">
+      <div class="about-visual">🎂</div>
+      <div class="about-text">
+        <div class="section-tag">Notre histoire</div>
+        <h2>Une passion <span class="script">transmise</span> de génération en génération</h2>
+        <p>Fondée il y a plus de quinze ans, notre pâtisserie est née d'un amour profond pour les saveurs authentiques et le travail bien fait.</p>
+        <p>Chaque jour, nous perpétuons des recettes traditionnelles tout en y apportant une touche de modernité et de créativité pour vous surprendre.</p>
+        <p>Notre boutique est un lieu de partage et de gourmandise, où chaque visite est une nouvelle invitation au voyage des papilles.</p>
+        <a href="#contact" class="btn-primary">Venir nous voir</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider" style="background:var(--cream);">✦ · · ✦ · · ✦</div>
+
+<!-- AVIS -->
+<section id="avis">
+  <div class="section-inner">
+    <div class="section-header">
+      <div class="section-tag">Ils nous font confiance</div>
+      <h2>Ce que disent <span class="script">nos clients</span></h2>
+    </div>
+    <div class="avis-grid">
+      <div class="avis-card">
+        <div class="etoiles">★★★★★</div>
+        <p class="avis-texte">« La meilleure pâtisserie du quartier, sans hésitation. Les croissants sont incroyablement feuilletés et les gâteaux de commande sont toujours parfaits. »</p>
+        <div class="avis-auteur">— Sophie M.</div>
+      </div>
+      <div class="avis-card">
+        <div class="etoiles">★★★★★</div>
+        <p class="avis-texte">« J'ai commandé un gâteau pour l'anniversaire de ma fille, il était magnifique et délicieux. Toute la famille a adoré. Je recommande vivement ! »</p>
+        <div class="avis-auteur">— Karim B.</div>
+      </div>
+      <div class="avis-card">
+        <div class="etoiles">★★★★★</div>
+        <p class="avis-texte">« Les macarons sont à tomber ! La tarte pistache-rose est mon péché mignon. On sent vraiment la qualité des ingrédients à chaque bouchée. »</p>
+        <div class="avis-auteur">— Élise D.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<div class="newsletter-band">
+  <h2>Les nouvelles <em>gourmandises</em></h2>
+  <p>Inscrivez-vous pour recevoir nos créations du moment, offres spéciales et recettes exclusives.</p>
+  <form class="newsletter-form" onsubmit="handleNewsletter(event)">
+    <input type="email" id="nlEmail" placeholder="Votre adresse e-mail" required />
+    <button type="submit">S'inscrire</button>
+  </form>
+</div>
+
+<!-- CONTACT / HORAIRES -->
+<section id="contact">
+  <div class="section-inner">
+    <div class="section-header">
+      <div class="section-tag">Nous trouver</div>
+      <h2>Venez nous <span class="script">rendre visite</span></h2>
+    </div>
+    <div class="contact-grid">
+
+      <!-- HORAIRES -->
+      <div class="contact-card">
+        <h3>🕐 Horaires d'ouverture</h3>
+        <table class="horaires-table">
+          <tr><td>Lundi</td>        <td class="ferme">Fermé</td></tr>
+          <tr><td>Mardi</td>        <td>7h00 – 19h30</td></tr>
+          <tr><td>Mercredi</td>     <td>7h00 – 19h30</td></tr>
+          <tr><td>Jeudi</td>        <td>7h00 – 19h30</td></tr>
+          <tr><td>Vendredi</td>     <td>7h00 – 19h30</td></tr>
+          <tr><td>Samedi</td>       <td>7h00 – 20h00</td></tr>
+          <tr><td>Dimanche</td>     <td>7h30 – 13h30</td></tr>
+        </table>
+        <div style="margin-top:20px;padding:12px 16px;background:var(--beige);border-radius:8px;font-size:13px;color:var(--muted);font-style:italic;">
+          📞 Pour toute commande personnalisée, merci de nous contacter au moins <strong style="font-style:normal;color:var(--choco);">48h à l'avance</strong>.
+        </div>
+      </div>
+
+      <!-- CONTACT -->
+      <div class="contact-card">
+        <h3>📍 Nous contacter</h3>
+        <div class="contact-info">
+          <div class="contact-item">
+            <span class="contact-item-icon">📍</span>
+            <div>
+              <strong>Adresse</strong>
+              <span>12 Rue des Fleurs<br>75011 Paris</span>
+            </div>
+          </div>
+          <div class="contact-item">
+            <span class="contact-item-icon">📞</span>
+            <div>
+              <strong>Téléphone</strong>
+              <span>01 23 45 67 89</span>
+            </div>
+          </div>
+          <div class="contact-item">
+            <span class="contact-item-icon">✉️</span>
+            <div>
+              <strong>E-mail</strong>
+              <span>bonjour@mapatisserie.fr</span>
+            </div>
+          </div>
+        </div>
+        <form class="contact-form" onsubmit="handleContact(event)">
+          <div class="form-row">
+            <label>Votre nom</label>
+            <input type="text" placeholder="Marie Dupont" required />
+          </div>
+          <div class="form-row">
+            <label>Message / Commande</label>
+            <textarea placeholder="Décrivez votre demande ou commande…" required></textarea>
+          </div>
+          <button type="submit" class="btn-primary" style="width:100%;text-align:center;">Envoyer le message</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Ma Pâtisserie</div>
+  <p style="margin-bottom:8px;">12 Rue des Fleurs, 75011 Paris &nbsp;·&nbsp; 01 23 45 67 89</p>
+  <p>© 2025 Ma Pâtisserie — Fait avec ♥ et beaucoup de beurre</p>
+</footer>
+
+<script>
+  // Mobile nav toggle
+  document.getElementById('navToggle').addEventListener('click', () => {
+    document.getElementById('navLinks').classList.toggle('open');
+  });
+
+  // Close mobile nav on link click
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.addEventListener('click', () => {
+      document.getElementById('navLinks').classList.remove('open');
+    });
+  });
+
+  // Newsletter
+  function handleNewsletter(e) {
+    e.preventDefault();
+    const email = document.getElementById('nlEmail').value;
+    alert(`Merci ! Votre inscription à la newsletter est confirmée pour ${email} 🎂`);
+    e.target.reset();
+  }
+
+  // Contact form
+  function handleContact(e) {
+    e.preventDefault();
+    alert('Votre message a bien été envoyé ! Nous vous répondrons dans les plus brefs délais. 🥐');
+    e.target.reset();
+  }
+
+  // Smooth reveal on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.produit-card, .savoir-card, .avis-card').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity .5s ease, transform .5s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
